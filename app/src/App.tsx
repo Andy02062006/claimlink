@@ -26,7 +26,9 @@ function Send() {
 	const { address } = useWallet()
 	const { status, busy, run } = useAction()
 	const [amount, setAmount] = useState("1")
-	const [sent, setSent] = useState<{ id: string; link: string }>()
+	const [sent, setSent] = useState<{ id: string; link: string } | undefined>(
+		() => JSON.parse(localStorage.getItem("claimlink") ?? "null") as { id: string; link: string } | undefined,
+	)
 
 	const send = () =>
 		run(async () => {
@@ -42,7 +44,9 @@ function Send() {
 			})
 			const { result } = await tx.signAndSend()
 			const id = String(result)
-			setSent({ id, link: `${location.origin}/claim#${id}.${key.secret()}` })
+			const payment = { id, link: `${location.origin}/claim#${id}.${key.secret()}` }
+			localStorage.setItem("claimlink", JSON.stringify(payment))
+			setSent(payment)
 			return "Sent. Share the link."
 		})
 
@@ -51,6 +55,7 @@ function Send() {
 			const app = await claimLink(address!)
 			const tx = await app.cancel({ id: BigInt(sent!.id) })
 			await tx.signAndSend()
+			localStorage.removeItem("claimlink")
 			setSent(undefined)
 			return "Cancelled. The money is back in your wallet."
 		})
