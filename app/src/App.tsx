@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Route, Routes } from "react-router-dom"
 import { Keypair } from "@stellar/stellar-sdk"
+import Claim from "./Claim"
 import { claimLink, token } from "./claimlink"
 import { WalletButton } from "./components/WalletButton"
 import { useWallet } from "./hooks/useWallet"
@@ -86,47 +87,19 @@ function Send() {
 	)
 }
 
-function Claim() {
-	const { address } = useWallet()
-	const { status, busy, run } = useAction()
-
-	const claim = () =>
-		run(async () => {
-			const [id = "", secret = ""] = location.hash.slice(1).split(".")
-			const key = Keypair.fromSecret(secret)
-			const app = await claimLink(address!)
-			const { result: message } = await app.message({
-				kind: "claim",
-				id: BigInt(id),
-				to: address,
-			})
-			const tx = await app.claim({
-				id: BigInt(id),
-				to: address,
-				link_sig: key.sign(message),
-				approval: undefined,
-			})
-			await tx.signAndSend()
-			return "Claimed. The money is in your wallet."
-		})
-
-	return (
-		<>
-			<h1>Someone sent you money</h1>
-			<button disabled={!address || busy} onClick={claim}>
-				Claim
-			</button>
-			<p>{status}</p>
-		</>
-	)
-}
-
 export default function App() {
 	return (
 		<main style={{ maxWidth: 520, margin: "2rem auto", padding: "0 1rem" }}>
-			<WalletButton />
 			<Routes>
-				<Route path="/" element={<Send />} />
+				<Route
+					path="/"
+					element={
+						<>
+							<WalletButton />
+							<Send />
+						</>
+					}
+				/>
 				<Route path="/claim" element={<Claim />} />
 			</Routes>
 		</main>
