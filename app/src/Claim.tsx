@@ -123,7 +123,7 @@ export default function Claim() {
 	return (
 		<>
 			<h1>Someone sent you money</h1>
-			{amount && <p>{amount} test XLM</p>}
+			{amount && <p>{amount} test USDC</p>}
 			{amount && !wallet && (
 				<button disabled={busy} onClick={claim}>
 					Claim with a passkey

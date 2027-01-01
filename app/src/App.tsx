@@ -65,7 +65,7 @@ function Send() {
 		<>
 			<h1>Send money as a link</h1>
 			<label>
-				Amount (test XLM){" "}
+				Amount (test USDC){" "}
 				<input value={amount} onChange={(e) => setAmount(e.target.value)} />
 			</label>{" "}
 			<button disabled={!address || busy || !(Number(amount) > 0)} onClick={send}>
