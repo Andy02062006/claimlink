@@ -2,6 +2,8 @@ import { useState } from "react"
 import { Route, Routes } from "react-router-dom"
 import { Keypair } from "@stellar/stellar-sdk"
 import Claim from "./Claim"
+import "./claimlink.css"
+import { friendly } from "./friendly"
 import { claimLink, token } from "./claimlink"
 import { WalletButton } from "./components/WalletButton"
 import { useWallet } from "./hooks/useWallet"
@@ -16,7 +18,7 @@ function useAction() {
 			setStatus(await action())
 		} catch (e) {
 			console.error(e)
-			setStatus(e instanceof Error ? e.message : JSON.stringify(e))
+			setStatus(friendly(e))
 		}
 		setBusy(false)
 	}
@@ -61,46 +63,88 @@ function Send() {
 			return "Cancelled. The money is back in your wallet."
 		})
 
+	const reset = () => {
+		localStorage.removeItem("claimlink")
+		setSent(undefined)
+	}
+
 	return (
 		<>
-			<h1>Send money as a link</h1>
-			<label>
-				Amount (test USDC){" "}
-				<input value={amount} onChange={(e) => setAmount(e.target.value)} />
-			</label>{" "}
-			<button disabled={!address || busy || !(Number(amount) > 0)} onClick={send}>
-				Create link
-			</button>
-			{sent && (
-				<>
-					<p style={{ wordBreak: "break-all" }}>{sent.link}</p>
-					<button onClick={() => void navigator.clipboard.writeText(sent.link)}>
-						Copy link
-					</button>{" "}
-					<button disabled={busy} onClick={cancel}>
-						Cancel payment
-					</button>
-				</>
-			)}
-			<p>{status}</p>
+			<h1>Send a payment link</h1>
+			<div className="ticket">
+				<div className="part">
+					{sent ? (
+						<>
+							<p className="note">Your link is ready. Anyone who has it can claim, so send it privately.</p>
+							<p className="link">{sent.link}</p>
+						</>
+					) : (
+						<label className="amount">
+							<input
+								inputMode="decimal"
+								aria-label="Amount in test USDC"
+								value={amount}
+								onChange={(e) => setAmount(e.target.value)}
+							/>
+							USDC
+						</label>
+					)}
+				</div>
+				<div className="part tear">
+					{sent ? (
+						<>
+							<button
+								className="btn"
+								onClick={() =>
+									void run(async () => {
+										await navigator.clipboard.writeText(sent.link)
+										return "Link copied."
+									})
+								}
+							>
+								Copy link
+							</button>
+							<button className="btn quiet" disabled={!address || busy} onClick={cancel}>
+								Cancel payment
+							</button>
+							<button className="btn quiet" disabled={busy} onClick={reset}>
+								New payment
+							</button>
+						</>
+					) : (
+						<button className="btn" disabled={!address || busy || !(Number(amount) > 0)} onClick={send}>
+							{address ? "Create link" : "Connect your wallet first"}
+						</button>
+					)}
+					<p className="note" role="status">{status}</p>
+				</div>
+			</div>
 		</>
 	)
 }
 
 export default function App() {
 	return (
-		<main style={{ maxWidth: 520, margin: "2rem auto", padding: "0 1rem" }}>
+		<main className="page">
 			<Routes>
 				<Route
 					path="/"
 					element={
 						<>
-							<WalletButton />
+							<div className="top">ClaimLink <WalletButton /></div>
 							<Send />
 						</>
 					}
 				/>
-				<Route path="/claim" element={<Claim />} />
+				<Route
+					path="/claim"
+					element={
+						<>
+							<div className="top">ClaimLink <span>Testnet demo</span></div>
+							<Claim />
+						</>
+					}
+				/>
 			</Routes>
 		</main>
 	)

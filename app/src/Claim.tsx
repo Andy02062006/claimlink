@@ -11,6 +11,7 @@ import {
 import { useEffect, useState } from "react"
 import { IndexedDBStorage, SmartAccountKit } from "smart-account-kit"
 import { claimLink } from "./claimlink"
+import { friendly } from "./friendly"
 
 const server = new rpc.Server(rpcUrl)
 
@@ -115,30 +116,36 @@ export default function Claim() {
 			setStatus("Claimed. The money is in your new wallet.")
 		} catch (e) {
 			console.error(e)
-			setStatus(e instanceof Error ? e.message : "Something went wrong")
+			setStatus(friendly(e))
 		}
 		setBusy(false)
 	}
 
 	return (
 		<>
-			<h1>Someone sent you money</h1>
-			{amount && <p>{amount} test USDC</p>}
-			{amount && !wallet && (
-				<button disabled={busy} onClick={claim}>
-					Claim with a passkey
-				</button>
-			)}
-			<p>{status}</p>
-			{wallet && (
-				<a
-					href={`https://stellar.expert/explorer/testnet/contract/${wallet}`}
-					target="_blank"
-					rel="noreferrer"
-				>
-					View your wallet
-				</a>
-			)}
+			<h1>{wallet ? "Payment received" : "You’ve received a payment"}</h1>
+			<div className="ticket">
+				<div className="part">
+					<div className="amount">
+						<b>{amount ?? "–"}</b> test USDC
+					</div>
+				</div>
+				<div className="part tear">
+					{amount && !wallet && (
+						<button className="btn" disabled={busy} onClick={claim}>
+							Claim with a passkey
+						</button>
+					)}
+					{wallet && (
+						<a className="btn" href={`https://stellar.expert/explorer/testnet/contract/${wallet}`} target="_blank" rel="noreferrer">
+							View your wallet
+						</a>
+					)}
+					<p className="note" role="status">
+						{status || "No app or seed phrase needed. Use your fingerprint or face."}
+					</p>
+				</div>
+			</div>
 		</>
 	)
 }
